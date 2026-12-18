@@ -335,12 +335,20 @@ body.game-bg {
 .modal.over { text-align: center; }
 .modal.over .stats { margin: 14px 0 22px; }
 .game-info-opponent {
-  background: none; border: none; padding: 0; margin: 0; font: inherit; color: var(--green);
-  font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  position: relative; z-index: 2; background: none; border: none; padding: 6px 2px; margin: -6px -2px;
+  font: inherit; color: var(--green); font-weight: 700; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .game-info-opponent:hover { filter: brightness(1.15); }
 .game-info-opponent.active { text-decoration-style: double; }
-.pitch.opponent-pitch { background: #050505; cursor: pointer; }
+.pitch.opponent-pitch { background: #050505; }
+.pitch-message {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2;
+  width: max-content; max-width: 82%; padding: 8px 14px; border-radius: 10px;
+  background: rgba(0,0,0,.7); color: rgba(255,255,255,.9); font-size: 12px; font-weight: 600;
+  text-align: center; pointer-events: none;
+}
 .opponent-pitch .pitch-lines { stroke: rgba(255,255,255,.45); }
 .opponent-pitch .slot.live-empty { border-color: rgba(255,255,255,.35); color: rgba(255,255,255,.65); background: rgba(255,255,255,.05); }
 .opponent-pitch .slot.filled { background: #0f6d22; border-color: #fff; }

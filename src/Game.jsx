@@ -105,8 +105,8 @@ const LIVE_STYLES = `
   .game-live .game-menu { right: 0; top: 58px; }
   .game-live .game-line { grid-area: line; margin: 12px 0 0; height: 3px; }
   .game-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 15px; }
-  .game-live .pitch-wrap { grid-area: pitch; padding: 14px 0 0; min-height: 0; container-type: size; }
-  .game-live .pitch { width: min(100cqw, calc(100cqh * 374 / 534)); height: auto; max-width: 100%; }
+  .game-live .pitch-wrap { grid-area: pitch; padding: 14px 0 0; min-height: 0; min-width: 0; }
+  .game-live .pitch { width: auto; height: 100%; max-width: 100%; max-height: 100%; }
   .game-live .pitch-label { top: 12px; font-size: 13px; padding: 4px 14px; }
   .game-live .slot { min-width: 46px; height: 32px; padding: 0 9px; font-size: 11px; border-radius: 5px; }
   .game-live .slot.filled.live-slot { min-width: 54px; max-width: 112px; padding: 6px 7px; border-radius: 11px; }
@@ -173,6 +173,8 @@ export default function Game() {
   const [selectedSquadId, setSelectedSquadId] = useState(null);
   const [showOpponent, setShowOpponent] = useState(false);
   const [opponentPlayers, setOpponentPlayers] = useState([]);
+  const [opponentLoaded, setOpponentLoaded] = useState(false);
+  const [opponentError, setOpponentError] = useState('');
   const [nowMs, setNowMs] = useState(0);
   const [offsetMs, setOffsetMs] = useState(0);
   const [retryTick, setRetryTick] = useState(0);
@@ -349,19 +351,24 @@ export default function Game() {
     return () => clearTimeout(id);
   }, [active?.id, expired, retryTick, loadState]);
 
-  // Load the opponent's squad while their pitch view is open.
+  // Keep the opponent's squad loaded so opening their pitch is instant.
   useEffect(() => {
-    if (!showOpponent || !state?.room?.id || !opponent?.user_id) return undefined;
+    if (!state?.room?.id || !opponent?.user_id || roomStatus === 'finished') return undefined;
     let alive = true;
     getRoomSquad(state.room.id, opponent.user_id)
       .then((list) => {
-        if (alive) setOpponentPlayers(list);
+        if (!alive) return;
+        setOpponentPlayers(list);
+        setOpponentError('');
+        setOpponentLoaded(true);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (alive) setOpponentError(err.message || 'Could not load opponent squad');
+      });
     return () => {
       alive = false;
     };
-  }, [showOpponent, state?.room?.id, opponent?.user_id, state?.last_auction?.id, opponentSquad]);
+  }, [state?.room?.id, opponent?.user_id, state?.last_auction?.id, opponentSquad, roomStatus]);
 
   // After a result is shown, move on to the next player.
   useEffect(() => {
@@ -589,11 +596,20 @@ export default function Game() {
 
       {/* PITCH */}
       <section className="pitch-wrap">
-        <div
-          className={`pitch${showOpponent ? ' opponent-pitch' : ''}`}
-          onClick={showOpponent ? () => setShowOpponent(false) : undefined}
-        >
+        <div className={`pitch${showOpponent ? ' opponent-pitch' : ''}`}>
           {showOpponent && <div className="pitch-label">Opponent Squad</div>}
+          {showOpponent && !opponent && (
+            <div className="pitch-message">Waiting for an opponent to join</div>
+          )}
+          {showOpponent && opponent && opponentError && (
+            <div className="pitch-message">{opponentError}</div>
+          )}
+          {showOpponent && opponent && !opponentError && !opponentLoaded && (
+            <div className="pitch-message">Loading opponent squad…</div>
+          )}
+          {showOpponent && opponent && opponentLoaded && opponentPlayers.length === 0 && (
+            <div className="pitch-message">Opponent has not signed any players yet</div>
+          )}
           <svg className="pitch-lines" viewBox="0 0 374 534" preserveAspectRatio="none">
             <rect x="30" y="35" width="314" height="464" />
             <line x1="30" y1="266" x2="344" y2="266" />
