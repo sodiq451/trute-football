@@ -7,6 +7,7 @@ import {
   assignSquadPlayer,
   finalizeAuction,
   getMatchResult,
+  getRoomSquad,
   getRoomState,
   passAuction,
   placeBid,
@@ -106,6 +107,7 @@ const LIVE_STYLES = `
   .game-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 15px; }
   .game-live .pitch-wrap { grid-area: pitch; padding: 14px 0 0; min-height: 0; container-type: size; }
   .game-live .pitch { width: min(100cqw, calc(100cqh * 374 / 534)); height: auto; max-width: 100%; }
+  .game-live .pitch-label { top: 12px; font-size: 13px; padding: 4px 14px; }
   .game-live .slot { min-width: 46px; height: 32px; padding: 0 9px; font-size: 11px; border-radius: 5px; }
   .game-live .slot.filled.live-slot { min-width: 54px; max-width: 112px; padding: 6px 7px; border-radius: 11px; }
   .game-live .slot.filled.live-slot b { font-size: 15px; }
@@ -169,6 +171,8 @@ export default function Game() {
   const [bidAmount, setBidAmount] = useState(1);
   const [bidding, setBidding] = useState(false);
   const [selectedSquadId, setSelectedSquadId] = useState(null);
+  const [showOpponent, setShowOpponent] = useState(false);
+  const [opponentPlayers, setOpponentPlayers] = useState([]);
   const [nowMs, setNowMs] = useState(0);
   const [offsetMs, setOffsetMs] = useState(0);
   const [retryTick, setRetryTick] = useState(0);
@@ -344,6 +348,20 @@ export default function Game() {
     }, 350);
     return () => clearTimeout(id);
   }, [active?.id, expired, retryTick, loadState]);
+
+  // Load the opponent's squad while their pitch view is open.
+  useEffect(() => {
+    if (!showOpponent || !state?.room?.id || !opponent?.user_id) return undefined;
+    let alive = true;
+    getRoomSquad(state.room.id, opponent.user_id)
+      .then((list) => {
+        if (alive) setOpponentPlayers(list);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [showOpponent, state?.room?.id, opponent?.user_id, state?.last_auction?.id, opponentSquad]);
 
   // After a result is shown, move on to the next player.
   useEffect(() => {
@@ -558,15 +576,24 @@ export default function Game() {
       <div className="game-info">
         <span>Room {state.room.code}</span>
         <span>Squad {mySquad.length}/11</span>
-        <span>Opponent {opponentSquad}/11</span>
+        <button
+          type="button"
+          className={`game-info-opponent${showOpponent ? ' active' : ''}`}
+          onClick={() => setShowOpponent((v) => !v)}
+          aria-pressed={showOpponent}
+          title="View opponent squad"
+        >
+          Opponent {opponentSquad}/11
+        </button>
       </div>
 
       {/* PITCH */}
       <section className="pitch-wrap">
         <div
-          className="pitch"
-          style={{ background: 'repeating-linear-gradient(0deg, #4eae23 0 8.4%, #7cc82b 8.4% 16.8%)' }}
+          className={`pitch${showOpponent ? ' opponent-pitch' : ''}`}
+          onClick={showOpponent ? () => setShowOpponent(false) : undefined}
         >
+          {showOpponent && <div className="pitch-label">Opponent Squad</div>}
           <svg className="pitch-lines" viewBox="0 0 374 534" preserveAspectRatio="none">
             <rect x="30" y="35" width="314" height="464" />
             <line x1="30" y1="266" x2="344" y2="266" />
@@ -580,17 +607,27 @@ export default function Game() {
           </svg>
 
           {SLOTS.map((s) => {
-            const occupant = mySquad.find((p) => p.assigned_slot === s.id);
-            const selected = occupant && selectedSquadId === occupant.id;
+            const occupant = (showOpponent ? opponentPlayers : mySquad).find(
+              (p) => p.assigned_slot === s.id
+            );
+            const selected = !showOpponent && occupant && selectedSquadId === occupant.id;
             return (
               <div key={s.id} className="slot-wrap" style={{ left: `${s.x}%`, top: `${s.y}%` }}>
                 {occupant ? (
-                  <button
-                    className={`slot filled live-slot ${selected ? 'selected' : ''}`}
-                    onClick={() => handleSlotClick(s)}
-                  >
-                    <small>{occupant.display_name}</small>
-                  </button>
+                  showOpponent ? (
+                    <div className="slot filled live-slot opponent-slot">
+                      <small>{occupant.display_name}</small>
+                    </div>
+                  ) : (
+                    <button
+                      className={`slot filled live-slot ${selected ? 'selected' : ''}`}
+                      onClick={() => handleSlotClick(s)}
+                    >
+                      <small>{occupant.display_name}</small>
+                    </button>
+                  )
+                ) : showOpponent ? (
+                  <div className="slot live-empty live-slot">{s.label}</div>
                 ) : (
                   <button className="slot live-empty live-slot" onClick={() => handleSlotClick(s)}>
                     {s.label} +

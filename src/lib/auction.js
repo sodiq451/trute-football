@@ -62,6 +62,32 @@ export async function assignSquadPlayer(squadId, slot) {  const { data, error } 
   return data;
 }
 
+export async function getRoomSquad(roomId, userId) {
+  const client = requireClient();
+  const { data, error } = await client
+    .from('squad_players')
+    .select('id, player_id, assigned_slot, won_at')
+    .eq('room_id', roomId)
+    .eq('user_id', userId)
+    .order('won_at', { ascending: true });
+  if (error) throw error;
+  const rows = data || [];
+  if (rows.length === 0) return [];
+  const ids = [...new Set(rows.map((row) => row.player_id))];
+  const { data: players, error: playersError } = await client
+    .from('players')
+    .select('id, display_name')
+    .in('id', ids);
+  if (playersError) throw playersError;
+  const nameById = new Map((players || []).map((p) => [p.id, p.display_name]));
+  return rows.map((row) => ({
+    id: row.id,
+    player_id: row.player_id,
+    display_name: nameById.get(row.player_id) || 'Player',
+    assigned_slot: row.assigned_slot,
+  }));
+}
+
 // Calls `onChange` whenever this room's auction, squads or membership change.
 export function subscribeRoom(roomId, onChange) {
   if (!supabase || !roomId) return () => {};
