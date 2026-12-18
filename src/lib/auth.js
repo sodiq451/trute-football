@@ -39,16 +39,6 @@ export async function signUpWithEmail(email, password, username) {
   return data;
 }
 
-export async function resendSignupEmail(email) {
-  const client = requireSupabase();
-  const { error } = await client.auth.resend({
-    type: 'signup',
-    email: email.trim(),
-    options: { emailRedirectTo: authRedirect('/start') },
-  });
-  if (error) throw error;
-}
-
 export async function signInWithGoogle() {
   const client = requireSupabase();
   const { error } = await client.auth.signInWithOAuth({

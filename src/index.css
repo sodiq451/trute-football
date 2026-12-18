@@ -206,8 +206,6 @@ a { color: var(--green); text-decoration: none; font-weight: 600; }
 .muted { color: #8b93a1; font-size: 13px; }
 .form-error { color: #ff6b6b; font-size: 12.5px; margin-top: 8px; }
 .form-notice { color: var(--green); font-size: 12.5px; margin-top: 8px; }
-.resend-link { align-self: center; background: none; border: none; padding: 8px 0 0; color: var(--green); font: 600 13px 'Jua', sans-serif; text-decoration: underline; cursor: pointer; }
-.resend-link:disabled { opacity: .6; cursor: default; }
 .block .search .field { margin: 0; }
 
 .recent-list { display: flex; flex-direction: column; gap: 10px; }
@@ -378,7 +376,6 @@ body.game-bg {
   .login-panel { width: 100%; max-width: 420px; justify-self: center; }
   .login .or { margin: 22px 0 16px; }
   .login .signup { margin: 16px 0 0; text-align: center; }
-  .login .resend-link { font-size: 14px; }
 
   /* Join room: wider list in two columns */
   .join-page { max-width: 1000px; width: 100%; margin: 0 auto; height: 100vh; padding: 0 24px; overflow: hidden; }
