@@ -54,6 +54,14 @@ export async function getMatchResult(code) {
   return data;
 }
 
+export async function resetRoom(code) {
+  const { data, error } = await requireClient().rpc('reset_room', {
+    p_code: code,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function assignSquadPlayer(squadId, slot) {  const { data, error } = await requireClient().rpc('assign_squad_player', {
     p_squad_id: squadId,
     p_slot: slot,

@@ -11,6 +11,7 @@ import {
   getRoomState,
   passAuction,
   placeBid,
+  resetRoom,
   startNextAuction,
   subscribeRoom,
 } from './lib/auction';
@@ -72,6 +73,8 @@ const LIVE_STYLES = `
 .live-center { flex: 1; min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-weight: 600; }
 .ft-top { display: flex; padding: 12px 0 0; flex-shrink: 0; }
 .ft-back { width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.9); background: transparent; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ft-back:disabled { opacity: .55; cursor: default; }
+.ft-error { margin: 0; text-align: center; color: #ffb3b3; font-size: 13px; font-weight: 600; }
 .ft-back svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ft-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 8px 18px 48px; }
 .ft-card { background: #118a3a; border-radius: 14px; padding: 20px 12px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 4px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
@@ -134,6 +137,7 @@ const LIVE_STYLES = `
   .game-ft .ft-top { padding: 24px 44px 0; }
   .game-ft .ft-back { width: 48px; height: 48px; }
   .game-ft .ft-back svg { width: 24px; height: 24px; }
+  .game-ft .ft-error { font-size: 15px; }
   .game-ft .ft-wrap { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; padding: 4px 24px 44px; gap: 28px; justify-content: center; }
   .game-ft .ft-card { padding: 30px 26px; border-radius: 18px; gap: 12px; }
   .game-ft .ft-avatar { width: 76px; height: 76px; border-radius: 12px; }
@@ -180,6 +184,8 @@ export default function Game() {
   const [retryTick, setRetryTick] = useState(0);
   const [matchResult, setMatchResult] = useState(null);
   const [resultError, setResultError] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState('');
   const finalizingRef = useRef(null);
 
   const userId = session?.user?.id || null;
@@ -286,14 +292,14 @@ export default function Game() {
     return unsubscribe;
   }, [state?.room?.id, loadState]);
 
-  // Fallback poll so joins, room status and opponent bids always show up live.
+  // Fallback poll so joins, room status, opponent bids and rematches always show up live.
   useEffect(() => {
-    if (!state?.room?.id || roomStatus === 'finished') return undefined;
+    if (!state?.room?.id) return undefined;
     const id = setInterval(() => {
       loadState();
     }, 1000);
     return () => clearInterval(id);
-  }, [state?.room?.id, roomStatus, loadState]);
+  }, [state?.room?.id, loadState]);
 
   // Ticking clock for the countdown.
   useEffect(() => {
@@ -317,6 +323,15 @@ export default function Game() {
       alive = false;
     };
   }, [roomStatus, code, userId]);
+
+  // Clear the previous match result when a rematch starts.
+  useEffect(() => {
+    if (!roomStatus || roomStatus === 'finished') return;
+    setMatchResult(null);
+    setResultError('');
+    setShowOpponent(false);
+    setResetError('');
+  }, [roomStatus]);
 
   // Reset the suggested bid whenever a new player is auctioned.
   useEffect(() => {
@@ -393,6 +408,21 @@ export default function Game() {
       await loadState();
     } catch (err) {
       setMessage(err.message || 'Could not start auction');
+    }
+  };
+
+  const handleRematch = async () => {
+    if (!code || resetting) return;
+    setResetting(true);
+    setResetError('');
+    try {
+      await resetRoom(code);
+      setShowOpponent(false);
+      await loadState();
+    } catch (err) {
+      setResetError(err.message || 'Could not start a new game');
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -525,13 +555,16 @@ export default function Game() {
         <header className="ft-top">
           <button
             className="ft-back"
-            onClick={() => navigate(`/rooms?code=${code}`)}
-            aria-label="Back to room"
+            onClick={handleRematch}
+            disabled={resetting}
+            aria-label="Back to game for a new match"
+            title="Start a new game"
           >
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
         </header>
         <section className="ft-wrap">
+          {resetError && <p className="ft-error">{resetError}</p>}
           {!ft ? (
             <div className="live-center">{resultError || 'Generating full-time score…'}</div>
           ) : (

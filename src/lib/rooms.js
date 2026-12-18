@@ -26,7 +26,9 @@ export async function listRooms() {
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw error;
-  return (data || []).map(normalizeRoom);
+  return (data || [])
+    .map(normalizeRoom)
+    .filter((r) => r.players < r.max);
 }
 
 export async function findRoomByCode(code) {
