@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import { isSupabaseConfigured } from './lib/supabase';
-import { signInWithEmail, signUpWithEmail, signInWithGoogle, useSession } from './lib/auth';
+import { signInWithEmail, signUpWithEmail, signInWithGoogle, resendSignupEmail, useSession } from './lib/auth';
 import { useGrassBackground } from './utils';
 
 export default function Login() {
@@ -14,6 +14,8 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [showResend, setShowResend] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -52,7 +54,8 @@ export default function Login() {
         if (session) {
           navigate('/start');
         } else {
-          setNotice('Account created. Check your email to confirm, then log in.');
+          setNotice('Account created. Check your inbox and spam folder for the confirmation link, then log in.');
+          setShowResend(true);
           setMode('login');
         }
       } else {
@@ -60,9 +63,37 @@ export default function Login() {
         navigate('/start');
       }
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      const msg = err.message || 'Something went wrong. Please try again.';
+      if (/email not confirmed/i.test(msg)) {
+        setError('Please confirm your email first. Open the link we emailed you, then log in.');
+        setShowResend(true);
+      } else if (/invalid login credentials/i.test(msg)) {
+        setError('Invalid email or password. If you just signed up, confirm your email first — then try again.');
+        setShowResend(true);
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    const target = email.trim();
+    if (!target) {
+      setError('Enter your email above first.');
+      return;
+    }
+    setError('');
+    setNotice('');
+    setResending(true);
+    try {
+      await resendSignupEmail(target);
+      setNotice(`Confirmation email sent to ${target}. Check your spam folder too.`);
+    } catch (err) {
+      setError(err.message || 'Could not resend the confirmation email.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -88,6 +119,7 @@ export default function Login() {
     setMode(isSignup ? 'login' : 'signup');
     setError('');
     setNotice('');
+    setShowResend(false);
   };
 
   return (
@@ -130,6 +162,16 @@ export default function Login() {
 
           {error && <p className="form-error">{error}</p>}
           {notice && <p className="form-notice">{notice}</p>}
+          {showResend && (
+            <button
+              type="button"
+              className="resend-link"
+              onClick={handleResend}
+              disabled={resending || loading}
+            >
+              {resending ? 'Sending…' : 'Resend confirmation email'}
+            </button>
+          )}
 
           <button type="submit" className="btn btn-green" disabled={loading}>
             {loading ? 'Please wait…' : isSignup ? 'Sign Up' : 'Login'}
