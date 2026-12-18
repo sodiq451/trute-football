@@ -18,6 +18,11 @@ export default function Login() {
 
   const isSignup = mode === 'signup';
 
+  // Demo mode is only for local preview; a deployed build must have Supabase env vars.
+  const localDemo = () => ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const configError =
+    'Supabase is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Vercel, then redeploy.';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -25,7 +30,11 @@ export default function Login() {
 
     // Before a Supabase project is connected, keep the app usable in demo mode.
     if (!isSupabaseConfigured) {
-      navigate('/start');
+      if (localDemo()) {
+        navigate('/start');
+      } else {
+        setError(configError);
+      }
       return;
     }
 
@@ -53,7 +62,11 @@ export default function Login() {
   const handleGoogle = async () => {
     setError('');
     if (!isSupabaseConfigured) {
-      navigate('/start');
+      if (localDemo()) {
+        navigate('/start');
+      } else {
+        setError(configError);
+      }
       return;
     }
     try {
