@@ -6,7 +6,6 @@ import { useSession } from './lib/auth';
 import { useProfile, fetchMyStats } from './lib/profile';
 import { isSupabaseConfigured } from './lib/supabase';
 import { createRoom as createRoomApi, listRecentRooms } from './lib/rooms';
-import { useMusicMuted } from './lib/music';
 
 const makeCode = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -24,11 +23,6 @@ const STYLES = `
 .hp-name { font-size: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right; }
 .hp-gear { width: 50px; height: 50px; border-radius: 50%; border: none; background: #1fbf4a; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
 .hp-gear svg { width: 28px; height: 28px; stroke: #0b3d1a; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.hp-sound { width: 50px; height: 50px; border-radius: 50%; border: none; background: #aaa9ae; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
-.hp-sound svg { width: 25px; height: 25px; fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hp-sound svg .spk { fill: #111; }
-.hp-sound.muted svg .spk { fill: #5a5a5e; }
-.hp-sound.muted svg { stroke: #5a5a5e; }
 
 .hp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding: 0 36px; }
 .hp-stat-card { background: #aaa9ae; color: #111; border-radius: 8px; padding: 14px 6px 10px; text-align: center; min-height: 78px; display: flex; flex-direction: column; justify-content: center; }
@@ -103,8 +97,6 @@ const STYLES = `
   .hp-name { font-size: 32px; }
   .hp-gear { width: 54px; height: 54px; }
   .hp-gear svg { width: 30px; height: 30px; }
-  .hp-sound { width: 54px; height: 54px; }
-  .hp-sound svg { width: 27px; height: 27px; }
   .hp-stats { grid-area: stats; padding: 0; gap: 20px; }
   .hp-stat-card { min-height: 92px; padding: 16px 10px 12px; }
   .hp-stat-card strong { font-size: 34px; }
@@ -136,7 +128,6 @@ export default function StartGame() {
   const [username] = useState(getUsername);
   const { session } = useSession();
   const { profile } = useProfile(session);
-  const [musicMuted, setMusicMuted] = useMusicMuted();
 
   // When signed in, show the profile name/stats; otherwise fall back to local data.
   const displayName = profile?.username || username;
@@ -274,24 +265,6 @@ export default function StartGame() {
         <Logo className="hp-logo" />
         <div className="hp-user">
           <h2 className="hp-name">{displayName}</h2>
-          <button
-            className={`hp-sound${musicMuted ? ' muted' : ''}`}
-            onClick={() => setMusicMuted(!musicMuted)}
-            aria-label={musicMuted ? 'Unmute music' : 'Mute music'}
-            title={musicMuted ? 'Unmute music' : 'Mute music'}
-          >
-            {musicMuted ? (
-              <svg viewBox="0 0 24 24">
-                <path className="spk" d="M4 9v6h4l5 4V5L8 9H4z" />
-                <path d="M16 9l6 6M22 9l-6 6" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24">
-                <path className="spk" d="M4 9v6h4l5 4V5L8 9H4z" />
-                <path d="M16.5 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12" />
-              </svg>
-            )}
-          </button>
           <button className="hp-gear" onClick={() => navigate('/settings')} aria-label="Settings">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="3.2" />

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { write, getUsername, useGrassBackground } from './utils';
 import { useSession, signOut } from './lib/auth';
 import { useProfile, updateProfile } from './lib/profile';
+import { useMusicMuted } from './lib/music';
 
 const STYLES = `
 .st { height: 100vh; position: relative; background: transparent; padding: 22px 20px 20px; overflow-y: auto; }
@@ -17,6 +18,8 @@ button.st-row { cursor: pointer; transition: filter .2s, transform .1s; }
 button.st-row:hover { filter: brightness(1.08); }
 button.st-row:active { transform: scale(.99); }
 .st-row svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.st-toggle { font-size: 12px; font-weight: 700; letter-spacing: .5px; padding: 5px 12px; border-radius: 999px; background: var(--green, #33c95b); color: #06210f; text-transform: uppercase; }
+.st-toggle.off { background: #5e5e63; color: #fff; }
 .st-name { flex: 1; min-width: 0; max-width: 60%; background: none; border: none; outline: none; border-bottom: 2px solid #fff; color: #fff; text-align: right;
   font: 600 22px 'Jua', sans-serif; text-transform: none; padding: 0 2px; text-shadow: inherit; }
 
@@ -36,6 +39,7 @@ button.st-row:active { transform: scale(.99); }
   .st-row { min-height: 60px; padding: 0 18px; border-radius: 12px; margin-bottom: 12px; font-size: 18px; }
   .st-row svg { width: 22px; height: 22px; }
   .st-name { font-size: 26px; }
+  .st-toggle { font-size: 14px; padding: 6px 14px; }
   .st-overlay { position: fixed; align-items: center; justify-content: center; padding: 24px; }
   .st-modal { width: 100%; max-width: 560px; border-radius: 18px; border-top-width: 4px; padding: 30px 34px 34px; max-height: 86vh; }
   .st-modal h3 { font-size: 24px; }
@@ -50,6 +54,7 @@ export default function Settings() {
 
   const { session } = useSession();
   const { profile } = useProfile(session);
+  const [musicMuted, setMusicMuted] = useMusicMuted();
 
   const [name, setName] = useState(getUsername);
   const [showHow, setShowHow] = useState(false);
@@ -122,6 +127,12 @@ export default function Settings() {
       <button className="st-row" onClick={topUp}>
         <span>Top up</span>
         {chevron}
+      </button>
+
+      <div className="st-label">Audio</div>
+      <button className="st-row" onClick={() => setMusicMuted(!musicMuted)} aria-pressed={!musicMuted}>
+        <span>Background music</span>
+        <span className={`st-toggle${musicMuted ? ' off' : ''}`}>{musicMuted ? 'Off' : 'On'}</span>
       </button>
 
       <div className="st-label">More</div>
