@@ -12,20 +12,20 @@ const STYLES = `
 .st-label { font-size: 12px; font-weight: 600; letter-spacing: .5px; color: var(--green, #33c95b); text-transform: uppercase; margin: 18px 0 8px; }
 .st-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 0 12px;
   background: rgba(170,169,174,.93); color: #fff; border: none; border-radius: 8px; margin-bottom: 10px;
-  font: 600 16px 'Rajdhani', sans-serif; letter-spacing: .4px; text-transform: uppercase; text-align: left; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  font: 600 16px 'Jua', sans-serif; letter-spacing: .4px; text-transform: uppercase; text-align: left; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
 button.st-row { cursor: pointer; transition: filter .2s, transform .1s; }
 button.st-row:hover { filter: brightness(1.08); }
 button.st-row:active { transform: scale(.99); }
 .st-row svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .st-name { flex: 1; min-width: 0; max-width: 60%; background: none; border: none; outline: none; border-bottom: 2px solid #fff; color: #fff; text-align: right;
-  font: 600 22px 'Rajdhani', sans-serif; text-transform: none; padding: 0 2px; text-shadow: inherit; }
+  font: 600 22px 'Jua', sans-serif; text-transform: none; padding: 0 2px; text-shadow: inherit; }
 
 .st-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; z-index: 10; }
 .st-modal { width: 100%; background: #0d1017; border-top: 3px solid var(--green, #33c95b); border-radius: 22px 22px 0 0; padding: 24px 22px 28px; max-height: 90%; overflow-y: auto; animation: stUp .25s ease; }
 @keyframes stUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .st-modal h3 { font-size: 20px; margin: 0 0 14px; }
 .st-modal ol { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; color: #d6dae1; }
-.st-close { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 22px; border: none; border-radius: 12px; background: var(--green, #33c95b); color: #06210f; font: 600 14px 'Rajdhani', sans-serif; text-transform: uppercase; cursor: pointer; }
+.st-close { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 22px; border: none; border-radius: 12px; background: var(--green, #33c95b); color: #06210f; font: 600 14px 'Jua', sans-serif; text-transform: uppercase; cursor: pointer; }
 `;
 
 export default function Settings() {

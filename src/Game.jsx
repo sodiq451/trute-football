@@ -81,7 +81,7 @@ const LIVE_STYLES = `
 .ft-rating { margin-top: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: rgba(255,255,255,.92); }
 .ft-scorers { list-style: none; margin: 8px 0 0; padding: 0; font-size: 10.5px; font-weight: 700; line-height: 1.6; text-transform: uppercase; text-align: left; align-self: stretch; }
 .ft-scorers li { overflow-wrap: anywhere; }
-.ft-score { align-self: center; font-family: 'Orbitron', sans-serif; font-size: 30px; font-weight: 800; white-space: nowrap; padding: 0 4px; }
+.ft-score { align-self: center; font-family: 'Jua', sans-serif; font-size: 30px; font-weight: 800; white-space: nowrap; padding: 0 4px; }
 .ft-score span { margin: 0 4px; }
 .ft-commentary { background: rgba(20,28,22,.62); border-left: 4px solid var(--green); padding: 12px 14px; font-size: 12px; line-height: 1.55; font-weight: 600; color: rgba(255,255,255,.92); border-radius: 4px; }
 .live-empty { font-size: 12px; color: rgba(255,255,255,.8); text-align: center; }
