@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import { isSupabaseConfigured } from './lib/supabase';
-import { signInWithEmail, signUpWithEmail, signInWithGoogle } from './lib/auth';
+import { signInWithEmail, signUpWithEmail, signInWithGoogle, useSession } from './lib/auth';
 import { useGrassBackground } from './utils';
 
 export default function Login() {
   const navigate = useNavigate();
   useGrassBackground(0.45);
+  const { session } = useSession();
   const [mode, setMode] = useState('login'); // login | signup
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,6 +16,12 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  // OAuth / email links can land on "/" (Site URL fallback) with a session in
+  // the URL; supabase-js exchanges it, then send the player into the app.
+  useEffect(() => {
+    if (session) navigate('/start', { replace: true });
+  }, [session, navigate]);
 
   const isSignup = mode === 'signup';
 
