@@ -94,10 +94,10 @@ const LIVE_STYLES = `
   .game-live {
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 410px);
     grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas: "top top" "line panel" "info panel" "pitch panel";
+    grid-template-areas: "top top" "line line" "info panel" "pitch panel";
     column-gap: 32px; width: 100%; max-width: none; height: 100vh; padding: 20px 40px 28px; overflow: hidden;
   }
-  .game-live .game-top { grid-area: top; padding: 0; justify-content: flex-start; }
+  .game-live .game-top { grid-area: top; padding: 0; justify-content: center; }
   .game-live .bank svg { width: 48px; height: 48px; }
   .game-live .bank span { font-size: 46px; }
   .game-live .burger { right: 0; top: 6px; width: 42px; }
