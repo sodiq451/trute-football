@@ -1,6 +1,23 @@
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured, requireSupabase } from './supabase';
 
+// Public URL of the deployed frontend (e.g. https://your-app.vercel.app).
+// Falls back to the current origin when the env var is not set.
+function frontendUrl() {
+  const raw = (import.meta.env.VITE_PUBLIC_FRONTEND_URL || '').trim().replace(/\/+$/, '');
+  if (raw) {
+    try {
+      const url = new URL(raw);
+      if (url.protocol === 'https:' || url.protocol === 'http:') return raw;
+    } catch {
+      /* invalid URL: use current origin */
+    }
+  }
+  return window.location.origin;
+}
+
+const authRedirect = (path) => `${frontendUrl()}${path}`;
+
 export async function signInWithEmail(email, password) {
   const client = requireSupabase();
   const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -15,7 +32,7 @@ export async function signUpWithEmail(email, password, username) {
     password,
     options: {
       data: { username },
-      emailRedirectTo: `${window.location.origin}/start`,
+      emailRedirectTo: authRedirect('/start'),
     },
   });
   if (error) throw error;
@@ -26,7 +43,7 @@ export async function signInWithGoogle() {
   const client = requireSupabase();
   const { error } = await client.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/start` },
+    options: { redirectTo: authRedirect('/start') },
   });
   if (error) throw error;
 }

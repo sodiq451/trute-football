@@ -23,9 +23,10 @@ A 1v1 turn-based football auction game built with React, Vite and Supabase.
    ```bash
    VITE_SUPABASE_URL=https://your-project-ref.supabase.co
    VITE_SUPABASE_ANON_KEY=your-anon-public-key
+   VITE_PUBLIC_FRONTEND_URL=https://your-app.vercel.app
    ```
 
-   Only the Supabase URL and publishable/anon key belong in `.env`. Never put a `service_role` or secret key in a `VITE_` variable.
+   Only the Supabase URL and publishable/anon key belong in `.env`. Never put a `service_role` or secret key in a `VITE_` variable. Set `VITE_PUBLIC_FRONTEND_URL` to your deployed frontend URL so Google/email auth redirects land there (it falls back to the current origin when omitted), and add that URL to Supabase Auth redirect URLs.
 
 3. Run the SQL migrations in `supabase/migrations/` (in order) inside the Supabase SQL Editor.
 
