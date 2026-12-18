@@ -799,7 +799,7 @@ export default function Game() {
                   </p>
                 )}
                 {isHost && members.length >= 2 && (
-                  <button className="bid-btn" onClick={handleStart}>Start auction</button>
+                  <button className="bid-btn" onClick={handleStart}>Start</button>
                 )}
               </>
             )}
