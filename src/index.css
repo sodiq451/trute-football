@@ -52,17 +52,17 @@ a { color: var(--green); text-decoration: none; font-weight: 600; }
 
 .field {
   display: flex; align-items: center; gap: 10px;
-  background: var(--panel);
+  background: var(--gray);
   border-radius: 12px;
   padding: 0 16px; height: 56px;
   margin-bottom: 16px;
 }
-.field svg { width: 20px; height: 20px; flex-shrink: 0; stroke: #cfd3da; fill: none; stroke-width: 1.8; }
+.field svg { width: 20px; height: 20px; flex-shrink: 0; stroke: #111; fill: none; stroke-width: 1.8; }
 .field input {
   flex: 1; background: none; border: none; outline: none;
-  color: #fff; font: 600 14px 'Jua', sans-serif; text-transform: uppercase;
+  color: #111; font: 600 14px 'Jua', sans-serif; text-transform: uppercase;
 }
-.field input::placeholder { color: #fff; opacity: 1; }
+.field input::placeholder { color: rgba(17,17,17,.62); opacity: 1; }
 .field input:not(:placeholder-shown) { text-transform: none; }
 
 .forgot { align-self: flex-end; font-size: 14px; margin: -2px 5px 18px; }
