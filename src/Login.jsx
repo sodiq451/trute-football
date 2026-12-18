@@ -93,7 +93,7 @@ export default function Login() {
   return (
     <main className="app login" style={{ background: 'transparent' }}>
       <div className="login-brand">
-        <h1>{isSignup ? 'Create Account' : 'Welcome Back'}</h1>
+        <h1>{isSignup ? 'Create Account' : 'Trute Online'}</h1>
         <Logo className="logo-big" />
       </div>
 
