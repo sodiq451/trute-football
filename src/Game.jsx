@@ -94,7 +94,7 @@ const LIVE_STYLES = `
   .game-live {
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 410px);
     grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas: "top top" "line line" "info panel" "pitch panel";
+    grid-template-areas: "top top" "line line" "info info" "pitch panel";
     column-gap: 32px; width: 100%; max-width: none; height: 100vh; padding: 20px 40px 28px; overflow: hidden;
   }
   .game-live .game-top { grid-area: top; padding: 0; justify-content: center; }
@@ -103,7 +103,7 @@ const LIVE_STYLES = `
   .game-live .burger { right: 0; top: 6px; width: 42px; }
   .game-live .game-menu { right: 0; top: 58px; }
   .game-live .game-line { grid-area: line; margin: 12px 0 0; height: 3px; }
-  .game-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 13px; }
+  .game-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 15px; }
   .game-live .pitch-wrap { grid-area: pitch; padding: 14px 0 0; min-height: 0; container-type: size; }
   .game-live .pitch { width: min(100cqw, calc(100cqh * 374 / 534)); height: auto; max-width: 100%; }
   .game-live .slot { min-width: 46px; height: 32px; padding: 0 9px; font-size: 11px; border-radius: 5px; }
@@ -200,6 +200,8 @@ export default function Game() {
   const members = state?.members || [];
   const myId = state?.me?.user_id || userId;
   const isHost = Boolean(state?.room?.host_id) && state.room.host_id === myId;
+  const opponent = members.find((m) => m.user_id !== myId);
+  const opponentSquad = opponent?.squad_count ?? 0;
   const roomStatus = state?.room?.status || '';
   const minBid = active ? Math.max(1, active.player.starting_price, active.current_bid + 1) : 1;
   const leadingMe = Boolean(active) && active.current_bidder === myId;
@@ -556,7 +558,7 @@ export default function Game() {
       <div className="game-info">
         <span>Room {state.room.code}</span>
         <span>Squad {mySquad.length}/11</span>
-        <span>Auction {state.auctioned_count}/{state.total_players}</span>
+        <span>Opponent {opponentSquad}/11</span>
       </div>
 
       {/* PITCH */}
