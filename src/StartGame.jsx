@@ -84,6 +84,40 @@ const STYLES = `
 .hp-code { margin: 14px 0 8px; padding: 20px 16px; border-radius: 8px; background: rgba(15,138,47,.5); font-size: 58px; font-weight: 700; letter-spacing: 4px; line-height: 1.1; color: #b9e8c5; }
 .hp-hint { font-size: 14px; font-weight: 500; color: #3a3a3f; margin: 0 0 22px; }
 .hp-error { color: #ff6b6b; font-size: 13px; font-weight: 600; margin: 0 0 12px; }
+
+@media (min-width: 960px) {
+  .hp {
+    display: grid; grid-template-columns: 1.1fr .9fr; grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "head head" "stats stats" "actions recent";
+    gap: 26px 44px; width: 100%; max-width: 1160px; height: 100vh; margin: 0 auto;
+    padding: 36px 40px 36px; overflow-y: auto;
+  }
+  .hp-head { grid-area: head; padding: 0; width: auto; margin-left: 0; }
+  .hp-logo { width: 54px; }
+  .hp-name { font-size: 32px; }
+  .hp-gear { width: 54px; height: 54px; }
+  .hp-gear svg { width: 30px; height: 30px; }
+  .hp-stats { grid-area: stats; padding: 0; gap: 20px; }
+  .hp-stat-card { min-height: 92px; padding: 16px 10px 12px; }
+  .hp-stat-card strong { font-size: 34px; }
+  .hp-stat-card span { font-size: 13px; }
+  .hp-stat-card span.small { font-size: 10px; }
+  .hp-stat-bar { height: 5px; margin-top: 4px; }
+  .hp-actions { grid-area: actions; padding: 0; gap: 18px; align-self: start; }
+  .hp-btn { height: 96px; font-size: 22px; }
+  .hp-btn .ic { width: 30px; height: 30px; left: 28px; }
+  .hp-recent { grid-area: recent; margin: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; }
+  .hp-recent h3 { font-size: 16px; margin: 0 0 10px 4px; }
+  .hp-recent-box { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+  .hp-room { padding: 12px 0; }
+  .hp-room b { font-size: 18px; }
+  .hp-room small { font-size: 12px; }
+  .hp-room em { font-size: 12px; }
+  .hp-overlay { position: fixed; align-items: center; justify-content: center; padding: 24px; }
+  .hp-modal { width: 100%; max-width: 480px; border-radius: 18px; padding: 28px 32px 32px; max-height: 88vh; }
+  .hp-modal h3 { font-size: 26px; }
+  .hp-code { font-size: 64px; }
+}
 `;
 
 export default function StartGame() {

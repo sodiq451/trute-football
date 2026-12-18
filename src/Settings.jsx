@@ -26,6 +26,22 @@ button.st-row:active { transform: scale(.99); }
 .st-modal h3 { font-size: 20px; margin: 0 0 14px; }
 .st-modal ol { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; color: #d6dae1; }
 .st-close { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 22px; border: none; border-radius: 12px; background: var(--green, #33c95b); color: #06210f; font: 600 14px 'Jua', sans-serif; text-transform: uppercase; cursor: pointer; }
+
+@media (min-width: 960px) {
+  .st { max-width: 760px; width: 100%; margin: 0 auto; height: 100vh; padding: 36px 28px 32px; }
+  .st-back { width: 50px; height: 50px; }
+  .st-back svg { width: 50px; height: 50px; }
+  .st h1 { font-size: 40px; margin: 14px 0 28px; }
+  .st-label { font-size: 13px; margin: 24px 0 10px; }
+  .st-row { min-height: 60px; padding: 0 18px; border-radius: 12px; margin-bottom: 12px; font-size: 18px; }
+  .st-row svg { width: 22px; height: 22px; }
+  .st-name { font-size: 26px; }
+  .st-overlay { position: fixed; align-items: center; justify-content: center; padding: 24px; }
+  .st-modal { width: 100%; max-width: 560px; border-radius: 18px; border-top-width: 4px; padding: 30px 34px 34px; max-height: 86vh; }
+  .st-modal h3 { font-size: 24px; }
+  .st-modal ol { font-size: 16px; gap: 12px; }
+  .st-close { height: 56px; font-size: 16px; margin-top: 26px; }
+}
 `;
 
 export default function Settings() {

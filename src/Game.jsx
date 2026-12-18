@@ -89,6 +89,59 @@ const LIVE_STYLES = `
 .live-wait-title { font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; text-align: center; }
 .live-members { text-align: center; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.85); margin-top: 2px; }
 .live-share { text-align: center; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.75); margin-top: 2px; }
+
+@media (min-width: 960px) {
+  .game-live {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 410px);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "top panel" "line panel" "info panel" "pitch panel";
+    column-gap: 32px; width: 100%; max-width: none; height: 100vh; padding: 20px 40px 28px; overflow: hidden;
+  }
+  .game-live .game-top { grid-area: top; padding: 0; justify-content: flex-start; }
+  .game-live .bank svg { width: 48px; height: 48px; }
+  .game-live .bank span { font-size: 46px; }
+  .game-live .burger { right: 0; top: 6px; width: 42px; }
+  .game-live .game-menu { right: 0; top: 58px; }
+  .game-live .game-line { grid-area: line; margin: 12px 0 0; height: 3px; }
+  .game-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 13px; }
+  .game-live .pitch-wrap { grid-area: pitch; padding: 14px 0 0; min-height: 0; container-type: size; }
+  .game-live .pitch { width: min(100cqw, calc(100cqh * 374 / 534)); height: auto; max-width: 100%; }
+  .game-live .slot { min-width: 46px; height: 32px; padding: 0 9px; font-size: 11px; border-radius: 5px; }
+  .game-live .slot.filled.live-slot { min-width: 54px; max-width: 112px; padding: 6px 7px; border-radius: 11px; }
+  .game-live .slot.filled.live-slot b { font-size: 15px; }
+  .game-live .slot.filled.live-slot small { font-size: 10px; max-width: 98px; }
+  .game-live .bid-panel {
+    grid-area: panel; margin: 0; align-self: center; width: 100%; max-height: calc(100vh - 48px);
+    overflow-y: auto; padding: 26px 26px 22px; gap: 10px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.35); background: rgba(0,20,5,.72);
+  }
+  .game-live .bid-name { font-size: 28px; }
+  .game-live .live-pos { font-size: 13px; }
+  .game-live .price-row strong { font-size: 58px; }
+  .game-live .price-row button svg { width: 20px; height: 28px; }
+  .game-live .live-lead { font-size: 14px; }
+  .game-live .bid-buttons { gap: 14px; margin-top: 14px; }
+  .game-live .bid-btn { height: 46px; min-width: 96px; font-size: 17px; padding: 0 20px; border-radius: 12px; }
+  .game-live .bid-status { font-size: 14px; min-height: 40px; }
+  .game-live .timer { height: 8px; margin-top: 12px; }
+  .game-live .live-clock { font-size: 12px; }
+  .game-live .live-wait-title { font-size: 24px; }
+  .game-live .live-members, .game-live .live-share { font-size: 13px; }
+
+  .game-ft { display: flex; flex-direction: column; max-width: none; width: 100%; height: 100vh; overflow-y: auto; }
+  .game-ft .ft-top { padding: 24px 44px 0; }
+  .game-ft .ft-back { width: 48px; height: 48px; }
+  .game-ft .ft-back svg { width: 24px; height: 24px; }
+  .game-ft .ft-wrap { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; padding: 4px 24px 44px; gap: 28px; justify-content: center; }
+  .game-ft .ft-card { padding: 30px 26px; border-radius: 18px; gap: 12px; }
+  .game-ft .ft-avatar { width: 76px; height: 76px; border-radius: 12px; }
+  .game-ft .ft-avatar svg { width: 40px; height: 40px; }
+  .game-ft .ft-side h3 { font-size: 17px; margin-top: 12px; }
+  .game-ft .ft-rating { font-size: 13px; margin-top: 4px; }
+  .game-ft .ft-scorers { font-size: 13px; margin-top: 12px; line-height: 1.8; }
+  .game-ft .ft-score { font-size: 58px; }
+  .game-ft .ft-commentary { font-size: 15px; padding: 16px 20px; line-height: 1.6; }
+}
 `;
 
 export default function Game() {
@@ -440,7 +493,7 @@ export default function Game() {
   if (roomStatus === 'finished') {
     const ft = matchResult;
     return (
-      <main className="app game-page" style={{ background: 'transparent' }}>
+      <main className="app game-page game-ft" style={{ background: 'transparent' }}>
         <style>{LIVE_STYLES}</style>
         <header className="ft-top">
           <button
@@ -496,7 +549,7 @@ export default function Game() {
   }
 
   return (
-    <main className="app game-page" style={{ background: 'transparent' }}>
+    <main className="app game-page game-live" style={{ background: 'transparent' }}>
       <style>{LIVE_STYLES}</style>
       {topBar}
 
