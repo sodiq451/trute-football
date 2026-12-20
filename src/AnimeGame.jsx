@@ -78,38 +78,38 @@ const STYLES = `
 @media (min-width: 960px) {
   .anime-page { max-width: none; }
   .anime-live {
-    display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 410px);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas: "top top" "line line" "info info" "board panel";
-    column-gap: 32px; width: 100%; max-width: none; height: 100vh; padding: 20px 40px 28px; overflow: hidden;
+    display: flex; flex-direction: column; width: 100%; max-width: none; height: 100vh;
+    padding: 20px 40px 24px; overflow: hidden;
   }
-  .anime-live .game-top { grid-area: top; padding: 0; justify-content: center; }
+  .anime-live .game-top { padding: 0; justify-content: center; }
   .anime-live .bank svg { width: 48px; height: 48px; }
   .anime-live .bank span { font-size: 46px; }
   .anime-live .burger { right: 0; top: 6px; width: 42px; }
   .anime-live .game-menu { right: 0; top: 58px; }
-  .anime-live .game-line { grid-area: line; margin: 12px 0 0; height: 3px; }
-  .anime-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 15px; }
-  .anime-live .anime-board { grid-area: board; min-height: 0; padding: 18px 40px 0; overflow-y: auto; }
-  .anime-live .anime-slot { width: clamp(84px, 10vw, 124px); }
-  .anime-live .anime-col { gap: 14px; }
+  .anime-live .game-line { margin: 12px 0 0; height: 3px; }
+  .anime-live .game-info { width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 2px 0; font-size: 15px; }
+  .anime-live .anime-board {
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 10px 70px 4px; overflow-y: auto;
+  }
+  .anime-live .anime-slot { width: clamp(60px, 5.2vw, 86px); }
+  .anime-live .anime-col { gap: 8px; }
   .anime-live .anime-tile-name { font-size: 13px; height: 17px; }
   .anime-live .bid-panel {
-    grid-area: panel; margin: 0; align-self: center; width: 100%; max-height: calc(100vh - 48px);
-    overflow-y: auto; padding: 26px 26px 22px; gap: 10px; border-radius: 16px;
+    width: 100%; max-width: 720px; margin: 10px auto 0; flex-shrink: 0;
+    padding: 16px 26px 14px; gap: 6px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,.35); background: rgba(0,20,5,.72);
   }
-  .anime-live .bid-name { font-size: 28px; }
+  .anime-live .bid-name { font-size: 24px; }
   .anime-live .live-pos { font-size: 13px; }
-  .anime-live .price-row strong { font-size: 58px; }
-  .anime-live .price-row button svg { width: 20px; height: 28px; }
+  .anime-live .price-row strong { font-size: 46px; }
+  .anime-live .price-row button svg { width: 18px; height: 25px; }
   .anime-live .live-lead { font-size: 14px; }
-  .anime-live .bid-buttons { gap: 14px; margin-top: 14px; }
-  .anime-live .bid-btn { height: 46px; min-width: 96px; font-size: 17px; padding: 0 20px; border-radius: 12px; }
-  .anime-live .bid-status { font-size: 14px; min-height: 40px; }
-  .anime-live .timer { height: 8px; margin-top: 12px; }
+  .anime-live .bid-buttons { gap: 14px; margin-top: 8px; }
+  .anime-live .bid-btn { height: 42px; min-width: 96px; font-size: 16px; padding: 0 20px; border-radius: 12px; }
+  .anime-live .bid-status { font-size: 14px; min-height: 30px; margin-top: 8px; }
+  .anime-live .timer { height: 7px; margin-top: 8px; }
   .anime-live .live-clock { font-size: 12px; }
-  .anime-live .live-wait-title { font-size: 24px; }
+  .anime-live .live-wait-title { font-size: 22px; }
   .anime-live .live-members, .anime-live .live-share { font-size: 13px; }
 
   .anime-ft { display: flex; flex-direction: column; width: 100%; max-width: none; height: 100vh; overflow-y: auto; }
