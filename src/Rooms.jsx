@@ -21,7 +21,7 @@ const recordRecent = (room) => {
   try {
     const recent = JSON.parse(localStorage.getItem('recentRooms') || '[]');
     const next = [
-      { code: room.code, name: room.name },
+      { code: room.code, name: room.name, gameType: room.gameType || 'football' },
       ...recent.filter((r) => r.code !== room.code),
     ].slice(0, 5);
     localStorage.setItem('recentRooms', JSON.stringify(next));
@@ -67,10 +67,10 @@ export default function Rooms() {
     setJoining(room.code);
     try {
       const joined = await joinRoomByCode(room.code);
-      recordRecent({ code: joined.code, name: joined.name });
+      recordRecent({ code: joined.code, name: joined.name, gameType: joined.game_type || 'football' });
       setMessage(`Joined ${joined.name} (${joined.code})`);
       refresh();
-      navigate(`/game?code=${joined.code}`);
+      navigate(`${joined.game_type === 'anime' ? '/anime-game' : '/game'}?code=${joined.code}`);
     } catch (err) {
       setMessage(err.message || 'Could not join room');
     } finally {
@@ -94,11 +94,11 @@ export default function Rooms() {
     setMessage('');
     try {
       const joined = await joinRoomByCode(code);
-      recordRecent({ code: joined.code, name: joined.name });
+      recordRecent({ code: joined.code, name: joined.name, gameType: joined.game_type || 'football' });
       setQuery('');
       setMessage(`Joined ${joined.name} (${joined.code})`);
       refresh();
-      navigate(`/game?code=${joined.code}`);
+      navigate(`${joined.game_type === 'anime' ? '/anime-game' : '/game'}?code=${joined.code}`);
     } catch (err) {
       setMessage(err.message || 'Could not join room');
     } finally {

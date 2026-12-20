@@ -5,6 +5,7 @@ import Rooms from './Rooms';
 import Settings from './Settings';
 import Leaderboard from './Leaderboard';
 import Game from './Game';
+import AnimeGame from './AnimeGame';
 import BackgroundMusic from './BackgroundMusic';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/game" element={<Game />} />
+        <Route path="/anime-game" element={<AnimeGame />} />
       </Routes>
     </>
   );

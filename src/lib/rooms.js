@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
 const ROOM_COLUMNS =
-  'id, code, name, host_id, max_players, is_private, status, created_at, room_players(count)';
+  'id, code, name, host_id, max_players, is_private, status, game_type, anime_slots, anime_budget, anime_turn_seconds, created_at, room_players(count)';
 
 const normalizeRoom = (row) => ({
   id: row.id,
@@ -12,6 +12,10 @@ const normalizeRoom = (row) => ({
   max: row.max_players,
   isPrivate: row.is_private,
   status: row.status,
+  gameType: row.game_type || 'football',
+  animeSlots: row.anime_slots ?? 5,
+  animeBudget: row.anime_budget ?? 50,
+  animeTurnSeconds: row.anime_turn_seconds ?? 15,
   players: row.room_players?.[0]?.count ?? 0,
 });
 
@@ -53,6 +57,19 @@ export async function createRoom({ name, maxPlayers, isPrivate }) {
   return data;
 }
 
+export async function createAnimeRoom({ name, isPrivate, slots, budget, turnSeconds }) {
+  if (!supabase) throw new Error('Supabase is not configured');
+  const { data, error } = await supabase.rpc('create_anime_room', {
+    p_name: name,
+    p_is_private: isPrivate,
+    p_slots: slots,
+    p_budget: budget,
+    p_turn_seconds: turnSeconds,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function joinRoomByCode(code) {
   if (!supabase) throw new Error('Supabase is not configured');
   const { data, error } = await supabase.rpc('join_room_by_code', {
@@ -77,14 +94,19 @@ export async function listRecentRooms(userId) {
   if (!supabase || !userId) return [];
   const { data, error } = await supabase
     .from('room_players')
-    .select('joined_at, rooms(id, code, name)')
+    .select('joined_at, rooms(id, code, name, game_type)')
     .eq('user_id', userId)
     .order('joined_at', { ascending: false })
     .limit(5);
   if (error) throw error;
   return (data || [])
     .filter((row) => row.rooms)
-    .map((row) => ({ id: row.rooms.id, code: row.rooms.code, name: row.rooms.name }));
+    .map((row) => ({
+      id: row.rooms.id,
+      code: row.rooms.code,
+      name: row.rooms.name,
+      gameType: row.rooms.game_type || 'football',
+    }));
 }
 
 // Calls `onChange` whenever a room or membership changes.

@@ -5,7 +5,7 @@ import { read, write, getUsername, useGrassBackground } from './utils';
 import { useSession } from './lib/auth';
 import { useProfile, fetchMyStats } from './lib/profile';
 import { isSupabaseConfigured } from './lib/supabase';
-import { createRoom as createRoomApi, listRecentRooms } from './lib/rooms';
+import { createAnimeRoom as createAnimeRoomApi, createRoom as createRoomApi, listRecentRooms } from './lib/rooms';
 
 const makeCode = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -84,6 +84,9 @@ const STYLES = `
 .hp-code { margin: 14px 0 8px; padding: 20px 16px; border-radius: 8px; background: rgba(15,138,47,.5); font-size: 58px; font-weight: 700; letter-spacing: 4px; line-height: 1.1; color: #b9e8c5; }
 .hp-hint { font-size: 14px; font-weight: 500; color: #3a3a3f; margin: 0 0 22px; }
 .hp-error { color: #ff6b6b; font-size: 13px; font-weight: 600; margin: 0 0 12px; }
+.hp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hp-field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #3a3a3f; }
+.hp-num { padding: 0 10px; text-align: center; }
 
 @media (min-width: 960px) {
   .hp {
@@ -190,6 +193,10 @@ export default function StartGame() {
   const [showHost, setShowHost] = useState(params.get('host') === '1');
   const [roomName, setRoomName] = useState('');
   const [isPrivate, setIsPrivate] = useState(false);
+  const [gameType, setGameType] = useState('football');
+  const [animeSlots, setAnimeSlots] = useState(5);
+  const [animeBudget, setAnimeBudget] = useState(50);
+  const [animeTurnSeconds, setAnimeTurnSeconds] = useState(15);
   const [created, setCreated] = useState(null);
   const [copied, setCopied] = useState(false);
 
@@ -204,6 +211,9 @@ export default function StartGame() {
     setHostError('');
 
     const name = roomName.trim() || `${displayName}'s Room`;
+    const slots = Math.max(1, Math.min(10, Number(animeSlots) || 5));
+    const budget = Math.max(5, Math.min(1000, Number(animeBudget) || 50));
+    const turnSeconds = Math.max(5, Math.min(120, Number(animeTurnSeconds) || 15));
 
     // Local demo fallback while Supabase is not configured.
     if (!isSupabaseConfigured) {
@@ -214,10 +224,14 @@ export default function StartGame() {
         max: 2,
         isPrivate,
         host: true,
+        gameType,
+        animeSlots: slots,
+        animeBudget: budget,
+        animeTurnSeconds: turnSeconds,
       };
       write('hostedRooms', [room, ...read('hostedRooms', [])]);
       const others = read('recentRooms', []).filter((r) => r.code !== room.code);
-      write('recentRooms', [{ code: room.code, name: room.name }, ...others].slice(0, 5));
+      write('recentRooms', [{ code: room.code, name: room.name, gameType: room.gameType }, ...others].slice(0, 5));
       setCreated(room);
       return;
     }
@@ -229,7 +243,9 @@ export default function StartGame() {
 
     setCreating(true);
     try {
-      const row = await createRoomApi({ name, maxPlayers: 2, isPrivate });
+      const row = gameType === 'anime'
+        ? await createAnimeRoomApi({ name, isPrivate, slots, budget, turnSeconds })
+        : await createRoomApi({ name, maxPlayers: 2, isPrivate });
       setCreated({
         code: row.code,
         name: row.name,
@@ -237,6 +253,10 @@ export default function StartGame() {
         max: row.max_players,
         isPrivate: row.is_private,
         host: true,
+        gameType: row.game_type || gameType,
+        animeSlots: row.anime_slots ?? slots,
+        animeBudget: row.anime_budget ?? budget,
+        animeTurnSeconds: row.anime_turn_seconds ?? turnSeconds,
       });
       refreshRecent();
     } catch (err) {
@@ -294,7 +314,7 @@ export default function StartGame() {
 
       {/* MAIN ACTIONS */}
       <section className="hp-actions">
-        <button className="hp-btn host" onClick={() => { setCreated(null); setCopied(false); setHostError(''); setShowHost(true); }}>
+        <button className="hp-btn host" onClick={() => { setCreated(null); setCopied(false); setHostError(''); setGameType('football'); setShowHost(true); }}>
           <svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#111" /><path d="M12 7v10M7 12h10" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>
           Host Room
         </button>
@@ -313,8 +333,8 @@ export default function StartGame() {
           ) : (
             <div className="hp-list">
               {recent.slice(0, 3).map((r) => (
-                <button key={r.code} className="hp-room" onClick={() => navigate(`/rooms?code=${r.code}`)}>
-                  <span><b>{r.name}</b><small>Code: {r.code}</small></span>
+                <button key={r.code} className="hp-room" onClick={() => navigate(`${r.gameType === 'anime' ? '/anime-game' : '/game'}?code=${r.code}`)}>
+                  <span><b>{r.name}</b><small>Code: {r.code}{r.gameType === 'anime' ? ' • Anime' : ''}</small></span>
                   <em>Rejoin</em>
                 </button>
               ))}
@@ -331,6 +351,24 @@ export default function StartGame() {
               <form onSubmit={createRoom}>
                 <h3>Host a room</h3>
 
+                <label className="hp-label">Draft Type</label>
+                <div className="hp-chips">
+                  <button
+                    type="button"
+                    className={`hp-chip ${gameType === 'football' ? 'on' : ''}`}
+                    onClick={() => setGameType('football')}
+                  >
+                    Football Draft
+                  </button>
+                  <button
+                    type="button"
+                    className={`hp-chip ${gameType === 'anime' ? 'on' : ''}`}
+                    onClick={() => setGameType('anime')}
+                  >
+                    Anime Draft
+                  </button>
+                </div>
+
                 <label className="hp-label">Room Name</label>
                 <input
                   className="hp-input"
@@ -340,6 +378,47 @@ export default function StartGame() {
                   value={roomName}
                   onChange={(e) => setRoomName(e.target.value)}
                 />
+
+                {gameType === 'anime' && (
+                  <>
+                    <label className="hp-label">Anime Draft Settings</label>
+                    <div className="hp-grid">
+                      <label className="hp-field">
+                        <span>Characters</span>
+                        <input
+                          className="hp-input hp-num"
+                          type="number"
+                          min="1"
+                          max="10"
+                          value={animeSlots}
+                          onChange={(e) => setAnimeSlots(e.target.value)}
+                        />
+                      </label>
+                      <label className="hp-field">
+                        <span>Balance</span>
+                        <input
+                          className="hp-input hp-num"
+                          type="number"
+                          min="5"
+                          max="1000"
+                          value={animeBudget}
+                          onChange={(e) => setAnimeBudget(e.target.value)}
+                        />
+                      </label>
+                      <label className="hp-field">
+                        <span>Timer (s)</span>
+                        <input
+                          className="hp-input hp-num"
+                          type="number"
+                          min="5"
+                          max="120"
+                          value={animeTurnSeconds}
+                          onChange={(e) => setAnimeTurnSeconds(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                  </>
+                )}
 
                 <div className="hp-toggle" onClick={() => setIsPrivate(!isPrivate)}>
                   <span>
@@ -361,11 +440,11 @@ export default function StartGame() {
             ) : (
               <div className="hp-created">
                 <h3>Room Ready</h3>
-                <p className="hp-muted">{created.name} - 1v1{created.isPrivate ? ' - private' : ''}</p>
+                <p className="hp-muted">{created.name} - {created.gameType === 'anime' ? 'Anime Draft' : 'Football Draft'} - 1v1{created.isPrivate ? ' - private' : ''}</p>
                 <div className="hp-code">{created.code}</div>
                 <p className="hp-hint">Share this code so players can join</p>
                 <button className="hp-secondary" onClick={copyCode}>{copied ? 'Copied!' : 'Copy Code'}</button>
-                <button className="hp-primary" style={{ marginTop: 12 }} onClick={() => navigate(`/game?code=${created.code}`)}>
+                <button className="hp-primary" style={{ marginTop: 12 }} onClick={() => navigate(`${created.gameType === 'anime' ? '/anime-game' : '/game'}?code=${created.code}`)}>
                   To Room
                 </button>
                 <button type="button" className="hp-link" onClick={closeHost}>Cancel</button>
