@@ -84,24 +84,28 @@ const STYLES = `
 @media (min-width: 960px) {
   .anime-page { max-width: none; }
   .anime-live {
-    display: flex; flex-direction: column; width: 100%; max-width: none; height: 100vh;
-    padding: 20px 40px 24px; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 480px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "top top top" "line line line" "info info info" "left panel right";
+    column-gap: 24px; width: 100%; max-width: none; height: 100vh;
+    padding: 20px 40px 24px; overflow-y: auto;
   }
-  .anime-live .game-top { padding: 0; justify-content: center; }
+  .anime-live .game-top { grid-area: top; padding: 0; justify-content: center; }
   .anime-live .bank svg { width: 48px; height: 48px; }
   .anime-live .bank span { font-size: 46px; }
   .anime-live .burger { right: 0; top: 6px; width: 42px; }
   .anime-live .game-menu { right: 0; top: 58px; }
-  .anime-live .game-line { margin: 12px 0 0; height: 3px; }
-  .anime-live .game-info { width: 100%; max-width: 1200px; margin: 0 auto; padding: 12px 2px 0; font-size: 15px; }
-  .anime-live .anime-board {
-    width: 100%; max-width: 1200px; margin: 0 auto; padding: 10px 70px 4px; overflow-y: auto;
-  }
-  .anime-live .anime-slot { width: clamp(60px, 5.2vw, 86px); }
-  .anime-live .anime-col { gap: 8px; }
+  .anime-live .game-line { grid-area: line; margin: 12px 0 0; height: 3px; }
+  .anime-live .game-info { grid-area: info; padding: 12px 2px 0; font-size: 15px; }
+  .anime-live .anime-board { display: contents; }
+  .anime-live .anime-col { align-self: center; gap: clamp(6px, 1.2vh, 12px); }
+  .anime-live .anime-col-left { grid-area: left; justify-self: start; }
+  .anime-live .anime-col-right { grid-area: right; justify-self: end; }
+  .anime-live .anime-slot { width: clamp(48px, 11.5vh, 116px); }
   .anime-live .anime-tile-name { font-size: 13px; height: 17px; }
   .anime-live .bid-panel {
-    width: 100%; max-width: 720px; margin: 10px auto 0; flex-shrink: 0;
+    grid-area: panel; align-self: center; justify-self: center;
+    width: 100%; max-width: 480px; margin: 0; flex-shrink: 0;
     padding: 16px 26px 14px; gap: 6px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,.35); background: rgba(0,20,5,.72);
   }
