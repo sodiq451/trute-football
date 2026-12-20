@@ -18,7 +18,13 @@ const GAME_BG = '/game-bg.jpg';
 
 const STYLES = `
 .anime-page { height: 100vh; position: relative; background: transparent; }
-.live-pos { text-align: center; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.85); margin-bottom: 2px; }
+.bid-char {
+  width: 72px; height: 72px; margin: 0 auto; border-radius: 8px; overflow: hidden;
+  background: #b9b9be; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; box-shadow: 0 3px 8px rgba(0,0,0,.35);
+}
+.bid-char img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bid-char span { font-size: 30px; font-weight: 700; color: #fff; line-height: 1; }
 .live-lead { text-align: center; font-size: 12px; font-weight: 600; margin-top: 3px; min-height: 17px; animation: bidFlash .35s ease; }
 .live-lead b { color: #33c95b; }
 .live-lead.opponent { color: #ffd400; }
@@ -99,8 +105,8 @@ const STYLES = `
     padding: 16px 26px 14px; gap: 6px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,.35); background: rgba(0,20,5,.72);
   }
+  .anime-live .bid-char { width: 88px; height: 88px; }
   .anime-live .bid-name { font-size: 24px; }
-  .anime-live .live-pos { font-size: 13px; }
   .anime-live .price-row strong { font-size: 46px; }
   .anime-live .price-row button svg { width: 18px; height: 25px; }
   .anime-live .live-lead { font-size: 14px; }
@@ -556,15 +562,16 @@ export default function AnimeGame() {
 
       {active ? (
         <section className="bid-panel anime-bid-panel">
+          <div className="bid-char">
+            {active.character.image_url ? (
+              <img src={active.character.image_url} alt={active.character.name} />
+            ) : (
+              <span>{active.character.name.slice(0, 1)}</span>
+            )}
+          </div>
           <div className="bid-name">{active.character.name}</div>
 
           <div className="bid-main">
-            <div className="live-pos">
-              {active.character.series ? `${active.character.series} • ` : ''}
-              {active.character.role ? `${active.character.role} • ` : ''}
-              Rating {Number(active.character.rating).toFixed(1)} • Start $1
-            </div>
-
             <div className="price-row">
               <button
                 disabled={expired || !myTurn || bidAmount <= minBid}
